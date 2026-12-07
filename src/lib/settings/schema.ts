@@ -53,6 +53,8 @@ export const deviceConfigSchema = z.object({
   group: z.string().trim().min(1).max(48),
   order: z.number().int().min(0).max(999),
   enabled: z.boolean(),
+  /** Shown on the Favorites tab of the home screen. */
+  favorite: z.boolean().default(false),
   /** Free-text physical location, e.g. "North wall, above pop door". */
   location: z.string().trim().max(96).default(""),
   /** Parent hub for battery sensors that connect through a hub. */

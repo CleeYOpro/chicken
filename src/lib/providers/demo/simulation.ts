@@ -321,11 +321,11 @@ export function simulateEvents(devices: DeviceConfig[], from: number, to: number
     const offSince = forced.get(device.id);
     let events = offSince === undefined ? raw : raw.filter((e) => Date.parse(e.timestamp) < offSince);
     if (offSince !== undefined && directlyForced.has(device.id)) {
-      events.push(event(device, `forced-off:${offSince}`, "device_offline", offSince, `${device.name} disconnected (demo scenario)`, device.kind === "hub" ? "critical" : "warning"));
+      events.push(event(device, `forced-off:${offSince}`, "device_offline", offSince, `${device.name} disconnected`, device.kind === "hub" ? "critical" : "warning"));
     }
     if (device.kind === "contact_sensor" && doorOpenSince !== null) {
       events = events.filter((e) => !(e.type.startsWith("door_") && Date.parse(e.timestamp) >= doorOpenSince));
-      events.push(event(device, `held-open:${doorOpenSince}`, "door_opened", doorOpenSince, "Door opened (demo scenario: left open)"));
+      events.push(event(device, `held-open:${doorOpenSince}`, "door_opened", doorOpenSince, "Door opened"));
     }
 
     for (const e of events) {

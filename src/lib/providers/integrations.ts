@@ -47,17 +47,6 @@ export function integrationStatuses(env: ServerEnv, settings: CoopSettings): Int
   const fr = lastResults.get("frigate");
   const out: IntegrationStatus[] = [];
 
-  if (settings.mode === "demo") {
-    out.push({
-      id: "demo",
-      label: "Demo simulator",
-      configured: true,
-      enabled: true,
-      reachable: true,
-      checkedAt: new Date().toISOString(),
-      envVars: [],
-    });
-  }
   out.push({
     id: "home_assistant",
     label: "Home Assistant",

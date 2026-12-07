@@ -77,6 +77,19 @@ export function startOfZonedDay(t: number, timeZone: string): number {
   return guess;
 }
 
+/** UTC instant of local midnight for a calendar date (month 1-12) in `timeZone`. */
+export function zonedDateStart(year: number, month: number, day: number, timeZone: string): number {
+  const target = `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+  // Noon UTC ± 14 h covers every real-world UTC offset.
+  for (let off = 0; off <= 14; off++) {
+    for (const sign of off === 0 ? [1] : [-1, 1]) {
+      const t = Date.UTC(year, month - 1, day, 12) + sign * off * HOUR;
+      if (dayKey(t, timeZone) === target) return startOfZonedDay(t, timeZone);
+    }
+  }
+  return Date.UTC(year, month - 1, day);
+}
+
 /** Local midnight of the day after the one starting at `dayStart`. */
 export function nextZonedDay(dayStart: number, timeZone: string): number {
   return startOfZonedDay(dayStart + 36 * HOUR, timeZone);

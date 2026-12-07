@@ -106,7 +106,9 @@ export function computeHealth(
       ? "All systems operational"
       : level === "unknown"
         ? "No devices configured"
-        : `${issues.length} issue${issues.length === 1 ? "" : "s"} need attention`;
+        : issues.length === 1
+          ? "1 issue needs attention"
+          : `${issues.length} issues need attention`;
 
   issues.sort((a, b) => (a.level === b.level ? 0 : a.level === "critical" ? -1 : 1));
   return { level, headline, issues };

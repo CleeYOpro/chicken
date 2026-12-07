@@ -69,7 +69,8 @@ export function readServerEnv(): ServerEnv {
         }
       : null,
     requestTimeoutMs: Number.isFinite(timeout) && timeout >= 1000 ? timeout : 8000,
-    dataDir: path.resolve(clean(process.env.COOPCONTROL_DATA_DIR) ?? path.join(process.cwd(), "data")),
+    // Runtime-chosen directory: tell Turbopack not to trace it into the server bundle.
+    dataDir: path.resolve(/*turbopackIgnore: true*/ clean(process.env.COOPCONTROL_DATA_DIR) ?? path.join(process.cwd(), "data")),
     lockedMode: lock === "demo" || lock === "live" ? lock : null,
   };
 }

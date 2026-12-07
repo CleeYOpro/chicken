@@ -20,7 +20,8 @@ export async function GET(request: NextRequest) {
   try {
     const sp = request.nextUrl.searchParams;
     const now = Date.now();
-    const to = parseTime(sp.get("to"), now);
+    // Nothing can have happened after "now"; clamping keeps future buckets out of charts.
+    const to = new Date(Math.min(parseTime(sp.get("to"), now).getTime(), now));
     let from = parseTime(sp.get("from"), to.getTime() - DAY);
     if (from >= to) return json({ error: "`from` must be before `to`" }, { status: 400 });
     if (to.getTime() - from.getTime() > MAX_RANGE) from = new Date(to.getTime() - MAX_RANGE);

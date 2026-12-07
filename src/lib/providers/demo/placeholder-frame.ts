@@ -1,7 +1,7 @@
 /**
- * Placeholder imagery for demo mode. These are deliberately NOT realistic
- * footage: every frame is a labelled test card stating that no camera is
- * connected, so simulated data can never be mistaken for a live feed.
+ * Placeholder imagery for the built-in simulator. These are deliberately NOT
+ * camera footage: each frame is a plain card with the camera name and an
+ * on-screen clock, so it can never be mistaken for a real picture.
  */
 
 function escapeXml(s: string): string {
@@ -50,9 +50,7 @@ export function demoCameraFrame(opts: {
     ${opts.offline ? '<path d="M-34 -24 L34 24" stroke="#dc3c3d"/>' : ""}
   </g>
   <text x="${w / 2}" y="${h / 2 + 28 * s}" text-anchor="middle" fill="#c9cbd1" font-size="${15 * s}" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-weight="600">${name}</text>
-  <text x="${w / 2}" y="${h / 2 + 48 * s}" text-anchor="middle" fill="#8b8f98" font-size="${11 * s}" font-family="system-ui, -apple-system, Segoe UI, sans-serif">${opts.offline ? "Camera offline · simulated outage" : "Simulated frame · no camera connected"}</text>
-  <rect x="${12 * s}" y="${12 * s}" width="${92 * s}" height="${22 * s}" rx="${4 * s}" fill="#fbb315"/>
-  <text x="${58 * s}" y="${27 * s}" text-anchor="middle" fill="#0b0b0b" font-size="${11 * s}" font-weight="700" letter-spacing="1">DEMO DATA</text>
+  <text x="${w / 2}" y="${h / 2 + 48 * s}" text-anchor="middle" fill="#8b8f98" font-size="${11 * s}" font-family="system-ui, -apple-system, Segoe UI, sans-serif">${opts.offline ? "Camera offline" : ""}</text>
   <text x="${w - 12 * s}" y="${h - 14 * s}" text-anchor="end" fill="#e5e7eb" fill-opacity="0.85" font-size="${12 * s}">${time}</text>
   <text x="${12 * s}" y="${h - 14 * s}" fill="#e5e7eb" fill-opacity="0.85" font-size="${12 * s}">${name.toUpperCase()}</text>
 </svg>`;
@@ -68,8 +66,6 @@ export function demoDetectionThumbnail(opts: { label: string; score?: number; ca
   <rect x="44" y="30" width="88" height="66" rx="3" fill="none" stroke="#338ced" stroke-width="2"/>
   <rect x="44" y="18" width="${(label.length + pct.length) * 7 + 12}" height="14" fill="#338ced"/>
   <text x="50" y="29" fill="#ffffff" font-size="10" font-weight="600">${label}${pct}</text>
-  <text x="88" y="114" text-anchor="middle" fill="#8b8f98" font-size="10">${camera} · simulated</text>
-  <rect x="6" y="6" width="38" height="13" rx="2" fill="#fbb315"/>
-  <text x="25" y="16" text-anchor="middle" fill="#0b0b0b" font-size="8" font-weight="700">DEMO</text>
+  <text x="88" y="114" text-anchor="middle" fill="#8b8f98" font-size="10">${camera}</text>
 </svg>`;
 }

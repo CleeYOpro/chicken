@@ -12,10 +12,10 @@ import type { CoopSettings, DeviceConfig } from "./schema";
  */
 export const DEFAULT_DEVICES: DeviceConfig[] = [
   camera("backdoor", "Backdoor", 0, "House back door, facing the coop"),
-  camera("coopdoor", "CoopDoor", 1, "Coop entrance"),
+  camera("coopdoor", "CoopDoor", 1, "Coop entrance", true),
   camera("cooppatio", "CoopPatio", 2, "Covered patio beside the coop"),
   camera("eglu", "Eglu", 3, "Inside the Eglu house"),
-  camera("mainrun", "MainRun", 4, "Main run, wide angle"),
+  camera("mainrun", "MainRun", 4, "Main run, wide angle", true),
   {
     id: "contact-sensor",
     kind: "contact_sensor",
@@ -23,6 +23,7 @@ export const DEFAULT_DEVICES: DeviceConfig[] = [
     group: "Coop outside",
     order: 5,
     enabled: true,
+    favorite: true,
     location: "Coop door",
     hubId: "smart-hub",
     homeAssistant: { stateEntityId: "", batteryEntityId: "" },
@@ -35,6 +36,7 @@ export const DEFAULT_DEVICES: DeviceConfig[] = [
     group: "Coop outside",
     order: 6,
     enabled: true,
+    favorite: true,
     location: "Run, under the roof line",
     hubId: "smart-hub",
     homeAssistant: { stateEntityId: "", batteryEntityId: "" },
@@ -47,6 +49,7 @@ export const DEFAULT_DEVICES: DeviceConfig[] = [
     group: "Coop outside",
     order: 7,
     enabled: true,
+    favorite: false,
     location: "Indoors, mains powered",
     hubId: "",
     homeAssistant: { stateEntityId: "", batteryEntityId: "" },
@@ -54,7 +57,7 @@ export const DEFAULT_DEVICES: DeviceConfig[] = [
   },
 ];
 
-function camera(id: string, name: string, order: number, location: string): DeviceConfig {
+function camera(id: string, name: string, order: number, location: string, favorite = false): DeviceConfig {
   return {
     id: `cam-${id}`,
     kind: "camera",
@@ -62,6 +65,7 @@ function camera(id: string, name: string, order: number, location: string): Devi
     group: "Coop outside",
     order,
     enabled: true,
+    favorite,
     location,
     hubId: "",
     homeAssistant: { stateEntityId: "", batteryEntityId: "" },

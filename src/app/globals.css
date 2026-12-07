@@ -7,8 +7,8 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-geist-sans), system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
   --font-heading: var(--font-sans);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
@@ -39,6 +39,16 @@
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
+  --color-surface: var(--surface);
+  --color-ok: var(--status-ok);
+  --color-warn: var(--status-warn);
+  --color-serious: var(--status-serious);
+  --color-crit: var(--status-crit);
+  --color-demo: var(--demo);
+  --color-glyph-camera: var(--glyph-camera);
+  --color-glyph-sensor: var(--glyph-sensor);
+  --color-nav: var(--nav);
+  --color-nav-active: var(--nav-active);
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
@@ -48,83 +58,135 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
+/*
+ * CoopControl ships dark-first. The light tokens are kept so a light theme
+ * can be added later without touching components.
+ */
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --radius: 0.625rem;
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
+  --background: #f6f7f9;
+  --foreground: #16171a;
+  --card: #ffffff;
+  --card-foreground: #16171a;
+  --popover: #ffffff;
+  --popover-foreground: #16171a;
+  --primary: #2370cd;
+  --primary-foreground: #ffffff;
+  --secondary: #eef0f3;
+  --secondary-foreground: #16171a;
+  --muted: #eef0f3;
+  --muted-foreground: #5f636b;
+  --accent: #e8ebef;
+  --accent-foreground: #16171a;
+  --destructive: #dc3c3d;
+  --border: rgba(11, 11, 11, 0.1);
+  --input: rgba(11, 11, 11, 0.14);
+  --ring: #2370cd;
+  --surface: #f1f2f4;
+  --chart-1: #257de0;
+  --chart-2: #f47230;
+  --chart-3: #00b894;
+  --chart-4: #f2a600;
+  --chart-5: #ee7fac;
+  --status-ok: #0aac23;
+  --status-warn: #fbb315;
+  --status-serious: #f18a59;
+  --status-crit: #dc3c3d;
+  --demo: #fbb315;
+  --glyph-camera: #2370cd;
+  --glyph-sensor: #0f8f7c;
+  --nav: #ffffff;
+  --nav-active: #dbe9fb;
+  --radius: 0.875rem;
+  --sidebar: #ffffff;
+  --sidebar-foreground: #16171a;
+  --sidebar-primary: #2370cd;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #eef0f3;
+  --sidebar-accent-foreground: #16171a;
+  --sidebar-border: rgba(11, 11, 11, 0.1);
+  --sidebar-ring: #2370cd;
 }
 
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+  /* Phone-app look: pure black page, rounded grey tiles, blue accent. */
+  --background: #000000;
+  --foreground: #f2f2f4;
+  /* Tile/card surface; chart colours below are validated against it. */
+  --card: #2c2c30;
+  --card-foreground: #f2f2f4;
+  --popover: #2c2c30;
+  --popover-foreground: #f2f2f4;
+  --primary: #3a96f0;
+  --primary-foreground: #ffffff;
+  --secondary: #3a3a3f;
+  --secondary-foreground: #f2f2f4;
+  --muted: #232326;
+  --muted-foreground: #9b9ba1;
+  --accent: #38383d;
+  --accent-foreground: #f2f2f4;
+  --destructive: #dc3c3d;
+  --border: rgba(255, 255, 255, 0.08);
+  --input: rgba(255, 255, 255, 0.14);
+  --ring: #3a96f0;
+  /* Inset surface (camera wells, chart plates) one step below the tile. */
+  --surface: #1c1c1f;
+  /* Categorical series, dark steps (validated: CVD + contrast on #2c2c30). */
+  --chart-1: #338ced;
+  --chart-2: #e76624;
+  --chart-3: #00a888;
+  --chart-4: #d28e05;
+  --chart-5: #e24d8b;
+  /* Reserved status colours: always paired with an icon or label. */
+  --status-ok: #0aac23;
+  --status-warn: #fbb315;
+  --status-serious: #f18a59;
+  --status-crit: #dc3c3d;
+  --demo: #fbb315;
+  /* Device glyph tints (matching the phone app's illustrated icons). */
+  --glyph-camera: #a8cdf4;
+  --glyph-sensor: #9fdcd2;
+  --nav: #232326;
+  --nav-active: #1d3550;
+  --sidebar: #111215;
+  --sidebar-foreground: #e8e9ec;
+  --sidebar-primary: #2f80ed;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #1d1f23;
+  --sidebar-accent-foreground: #e8e9ec;
+  --sidebar-border: rgba(255, 255, 255, 0.06);
+  --sidebar-ring: #2f80ed;
 }
 
 @layer base {
   * {
     @apply border-border outline-ring/50;
   }
+  html {
+    @apply font-sans;
+    color-scheme: dark;
+  }
   body {
     @apply bg-background text-foreground;
   }
-  html {
-    @apply font-sans;
+}
+
+@layer utilities {
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
   }
 }
