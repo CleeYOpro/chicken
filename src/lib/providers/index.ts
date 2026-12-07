@@ -1,6 +1,7 @@
 import "server-only";
 import { readServerEnv } from "@/lib/server/env";
 import { loadSettings } from "@/lib/server/settings-store";
+import { loadDoorLog } from "@/lib/server/door-log";
 import { DemoProvider } from "./demo/demo-provider";
 import { LiveProvider } from "./live/live-provider";
 import type { CoopProvider } from "./types";
@@ -15,6 +16,7 @@ export type { CoopProvider, MediaResult } from "./types";
 export async function getProvider(): Promise<{ provider: CoopProvider; loadError: string | null }> {
   const { settings, loadError } = await loadSettings();
   const env = readServerEnv();
-  const provider = settings.mode === "live" ? new LiveProvider(settings, env) : new DemoProvider(settings, env);
+  const provider =
+    settings.mode === "live" ? new LiveProvider(settings, env) : new DemoProvider(settings, env, await loadDoorLog());
   return { provider, loadError };
 }

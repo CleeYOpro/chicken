@@ -9,6 +9,7 @@
 import type { CoopSettings, DeviceConfig } from "@/lib/settings/schema";
 import type { CoopEvent, Severity } from "@/lib/domain/types";
 import { DAY, HOUR, MINUTE, dayKey, zonedParts } from "@/lib/domain/time";
+import type { DoorChange } from "@/lib/server/door-log";
 
 // ---------------------------------------------------------------------------
 // Seeded randomness
@@ -111,6 +112,8 @@ export function simulatedBattery(device: DeviceConfig, t: number): number | null
 export interface SimContext {
   settings: CoopSettings;
   now: number;
+  /** Door changes made from the keyboard, oldest first or in any order. */
+  doorLog?: readonly DoorChange[];
 }
 
 interface Outage {
@@ -280,6 +283,43 @@ function batteryEvents(device: DeviceConfig, from: number, to: number, ctx: SimC
   return out;
 }
 
+/** Keyboard door changes for one sensor at or before `now`, oldest first. */
+export function doorChangesFor(deviceId: string, ctx: SimContext): { state: DoorChange["state"]; t: number }[] {
+  return (ctx.doorLog ?? [])
+    .filter((c) => c.deviceId === deviceId)
+    .map((c) => ({ state: c.state, t: Date.parse(c.at) }))
+    .filter((c) => c.t <= ctx.now)
+    .sort((a, b) => a.t - b.t);
+}
+
+/**
+ * Keyboard door changes take over from the simulated chore schedule at the
+ * first change: scheduled door events from then on are dropped, so the door
+ * only moves when it is toggled.
+ */
+function applyDoorChanges(device: DeviceConfig, events: CoopEvent[], changes: { state: DoorChange["state"]; t: number }[], cutoff: number): CoopEvent[] {
+  const takeover = changes[0].t;
+  const kept = events.filter((e) => !(e.type.startsWith("door_") && Date.parse(e.timestamp) >= takeover));
+  const lastBefore = kept
+    .filter((e) => e.type.startsWith("door_"))
+    .sort((a, b) => Date.parse(a.timestamp) - Date.parse(b.timestamp))
+    .at(-1);
+  let openedAt = lastBefore?.type === "door_opened" ? Date.parse(lastBefore.timestamp) : null;
+
+  for (const c of changes) {
+    if (c.t >= cutoff) break;
+    if (c.state === "open") {
+      kept.push(event(device, `door-change:${c.t}`, "door_opened", c.t, "Door opened"));
+      openedAt = c.t;
+    } else {
+      const summary = openedAt !== null ? `Door closed after ${Math.max(1, Math.round((c.t - openedAt) / MINUTE))} min` : "Door closed";
+      kept.push(event(device, `door-change:${c.t}`, "door_closed", c.t, summary));
+      openedAt = null;
+    }
+  }
+  return kept;
+}
+
 /** Ids of devices that are forced offline in demo mode, including children of forced-offline hubs, with since times. */
 export function forcedOfflineMap(devices: DeviceConfig[], settings: CoopSettings): Map<string, number> {
   const map = new Map<string, number>();
@@ -326,6 +366,10 @@ export function simulateEvents(devices: DeviceConfig[], from: number, to: number
     if (device.kind === "contact_sensor" && doorOpenSince !== null) {
       events = events.filter((e) => !(e.type.startsWith("door_") && Date.parse(e.timestamp) >= doorOpenSince));
       events.push(event(device, `held-open:${doorOpenSince}`, "door_opened", doorOpenSince, "Door opened"));
+    }
+    if (device.kind === "contact_sensor") {
+      const changes = doorChangesFor(device.id, ctx);
+      if (changes.length) events = applyDoorChanges(device, events, changes, offSince ?? Infinity);
     }
 
     for (const e of events) {

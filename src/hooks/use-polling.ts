@@ -14,6 +14,13 @@ export interface PollState<T> {
   refresh: () => void;
 }
 
+const REFRESH_ALL = "coopcontrol:refresh-all";
+
+/** Make every active poll fetch again right away (e.g. after a change the user just made). */
+export function refreshAllPolls() {
+  window.dispatchEvent(new Event(REFRESH_ALL));
+}
+
 interface Internal<T> {
   key: string | null;
   data: T | undefined;
@@ -76,13 +83,17 @@ export function usePolling<T>(
       }
     };
 
+    const onRefreshAll = () => void run();
+
     void run();
     document.addEventListener("visibilitychange", onVisibility);
+    window.addEventListener(REFRESH_ALL, onRefreshAll);
     return () => {
       disposed = true;
       clearTimeout(timer);
       controller?.abort();
       document.removeEventListener("visibilitychange", onVisibility);
+      window.removeEventListener(REFRESH_ALL, onRefreshAll);
     };
   }, [key, intervalMs, nonce]);
 

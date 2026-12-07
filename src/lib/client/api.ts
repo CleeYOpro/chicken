@@ -69,6 +69,8 @@ export const api = {
       body: JSON.stringify(settings),
     }),
   resetSettings: () => request<SettingsResponse>("/api/settings", { method: "DELETE" }),
+  toggleDoor: (deviceId: string) =>
+    request<{ deviceId: string; state: "open" | "closed"; at: string }>(`/api/devices/${encodeURIComponent(deviceId)}/door`, { method: "POST" }),
   integrations: (probe: boolean) =>
     request<{ integrations: IntegrationStatus[] }>(`/api/integrations${probe ? "?probe=1" : ""}`),
 };

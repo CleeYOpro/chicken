@@ -88,11 +88,12 @@ export function DoorTimeline({
       <div className="grid grid-cols-[76px_1fr_64px] gap-3 pt-1 text-[11px] text-muted-foreground">
         <span />
         <div className="flex justify-between tabular">
-          <span>00:00</span>
-          <span>06:00</span>
-          <span>12:00</span>
-          <span>18:00</span>
-          <span>24:00</span>
+          {[["12a", "12 AM"], ["6a", "6 AM"], ["12p", "12 PM"], ["6p", "6 PM"], ["12a", "12 AM"]].map(([short, long], i) => (
+            <span key={i}>
+              <span className="sm:hidden">{short}</span>
+              <span className="hidden sm:inline">{long}</span>
+            </span>
+          ))}
         </div>
         <span className="text-right">open</span>
       </div>

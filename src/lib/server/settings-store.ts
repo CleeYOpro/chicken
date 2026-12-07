@@ -5,6 +5,7 @@ import { createDefaultSettings } from "@/lib/settings/defaults";
 import { settingsSchema, type CoopSettings } from "@/lib/settings/schema";
 import { serverTimeZone } from "@/lib/domain/time";
 import { invalidate } from "./cache";
+import { clearDoorLog } from "./door-log";
 import { readServerEnv } from "./env";
 
 /**
@@ -104,5 +105,6 @@ export async function saveSettings(input: unknown): Promise<SaveResult> {
 export async function resetSettings(): Promise<CoopSettings> {
   const result = await saveSettings(createDefaultSettings(serverTimeZone()));
   if (!result.ok) throw new Error("Default settings failed validation");
+  await clearDoorLog();
   return result.settings;
 }

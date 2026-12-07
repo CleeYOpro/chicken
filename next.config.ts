@@ -4,6 +4,8 @@ const nextConfig: NextConfig = {
   /* config options here */
   cacheComponents: true,
   partialPrefetching: true,
+  // Hide the floating Next.js "N" button in `npm run dev` (errors still show).
+  devIndicators: false,
   turbopack: {
     rules: {
       "*.css": {

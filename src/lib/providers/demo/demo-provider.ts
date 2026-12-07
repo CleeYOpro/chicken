@@ -5,10 +5,12 @@ import { computeHealth, batteryLevel } from "@/lib/domain/health";
 import { filterEvents, sortNewestFirst } from "@/lib/domain/events";
 import { DAY, HOUR } from "@/lib/domain/time";
 import type { ServerEnv } from "@/lib/server/env";
+import type { DoorChange } from "@/lib/server/door-log";
 import { integrationStatuses, probeIntegrations } from "../integrations";
 import { ProviderError, type CoopProvider, type MediaResult } from "../types";
 import {
   activeOutage,
+  doorChangesFor,
   forcedOfflineMap,
   lastHeartbeat,
   simulateEvents,
@@ -26,6 +28,7 @@ export class DemoProvider implements CoopProvider {
   constructor(
     private readonly settings: CoopSettings,
     private readonly env: ServerEnv,
+    private readonly doorLog: readonly DoorChange[] = [],
   ) {}
 
   private get devices(): DeviceConfig[] {
@@ -40,7 +43,7 @@ export class DemoProvider implements CoopProvider {
 
   async getSnapshot(): Promise<SystemSnapshot> {
     const now = Date.now();
-    const ctx = { settings: this.settings, now };
+    const ctx = { settings: this.settings, now, doorLog: this.doorLog };
     const devices = this.devices;
     const recent = simulateEvents(devices, now - 2 * DAY, now, ctx);
     const forced = forcedOfflineMap(devices, this.settings);
@@ -79,10 +82,11 @@ export class DemoProvider implements CoopProvider {
 
       if (device.kind === "contact_sensor") {
         const last = events.find((e) => e.type === "door_opened" || e.type === "door_closed");
-        status.contact = {
-          state: last ? (last.type === "door_opened" ? "open" : "closed") : "closed",
-          lastChangedAt: last?.timestamp ?? null,
-        };
+        // A keyboard change older than the recent window still decides the current state.
+        const change = last ? undefined : doorChangesFor(device.id, ctx).at(-1);
+        status.contact = last
+          ? { state: last.type === "door_opened" ? "open" : "closed", lastChangedAt: last.timestamp }
+          : { state: change?.state ?? "closed", lastChangedAt: change ? new Date(change.t).toISOString() : null };
       }
 
       if (device.kind === "motion_sensor") {
@@ -126,7 +130,7 @@ export class DemoProvider implements CoopProvider {
   async getEvents(query: EventQuery) {
     const now = Date.now();
     const from = Math.max(query.from.getTime(), now - 90 * DAY);
-    const events = simulateEvents(this.devices, from, query.to.getTime(), { settings: this.settings, now });
+    const events = simulateEvents(this.devices, from, query.to.getTime(), { settings: this.settings, now, doorLog: this.doorLog });
     return { events: filterEvents(events, query), warnings: [] };
   }
 
@@ -163,7 +167,7 @@ export class DemoProvider implements CoopProvider {
     const h = Number(hour);
     if (!device || device.kind !== "camera" || !label || !Number.isInteger(h)) throw new ProviderError(404, "Thumbnail not found");
     const now = Date.now();
-    const events = simulateEvents([device], h * HOUR, (h + 1) * HOUR, { settings: this.settings, now });
+    const events = simulateEvents([device], h * HOUR, (h + 1) * HOUR, { settings: this.settings, now, doorLog: this.doorLog });
     const e = events.find((x) => x.id === eventId);
     if (!e) throw new ProviderError(404, "Thumbnail not found");
     return {

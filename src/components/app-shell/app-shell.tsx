@@ -2,6 +2,7 @@ import { Suspense, type ReactNode } from "react";
 import { BottomNavFallback, BottomNavLinks } from "./nav";
 import { ShellBanners } from "./shell-status";
 import { NotificationWatcher } from "./notification-watcher";
+import { DoorHotkey } from "./door-hotkey";
 
 /**
  * Phone-style chrome on every screen size: content on a black page and a
@@ -27,6 +28,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       </nav>
 
       <NotificationWatcher />
+      <DoorHotkey />
     </div>
   );
 }
